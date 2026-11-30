@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="NEXUS — داشبورد شخصی مدیریت شبکه و پایش اتصال">
+  <title>NEXUS | مدیریت شبکه شخصی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="NEXUS خانه">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span><b>NEXUS</b><small>PERSONAL NETWORK</small></span>
+      </a>
+      <div class="side-label">فضای کاری</div>
+      <nav class="nav-list" aria-label="منوی اصلی">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> نمای کلی</a>
+        <a class="nav-link" href="#servers"><span class="nav-icon">▤</span> سرورها <span class="nav-count">۰</span></a>
+        <a class="nav-link" href="#monitor"><span class="nav-icon">⌁</span> پایش اتصال</a>
+        <a class="nav-link" href="#activity"><span class="nav-icon">◷</span> رویدادها</a>
+      </nav>
+      <div class="side-label side-label-spaced">تنظیمات</div>
+      <nav class="nav-list">
+        <a class="nav-link" href="#preferences"><span class="nav-icon">⚙</span> ترجیحات</a>
+        <a class="nav-link" href="#about"><span class="nav-icon">ⓘ</span> درباره NEXUS</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-card"><span class="local-dot"></span><div><b>ذخیره‌سازی محلی</b><small>اطلاعات روی همین دستگاه</small></div></div>
+        <div class="version">NEXUS Preview <span>v0.1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuToggle" aria-label="باز کردن منو">☰</button>
+        <div class="breadcrumbs">فضای کاری <span>/</span> <b>نمای کلی</b></div>
+        <div class="top-actions">
+          <span class="preview-pill"><i></i> نسخه پیش‌نمایش</span>
+          <button class="avatar" aria-label="کاربر">N</button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow">PERSONAL NETWORK CONSOLE</div>
+          <h1>نمای کلی شبکه</h1>
+          <p>وضعیت زیرساخت و اتصال‌های شخصی‌ات را از یک جا بررسی کن.</p>
+        </div>
+        <button class="primary-button" id="addServerBtn"><span>＋</span> افزودن سرور</button>
+      </section>
+
+      <section class="notice-banner">
+        <div class="notice-icon">✦</div>
+        <div><b>به NEXUS خوش آمدی</b><p>این نسخه، رابط اولیه و محلی پروژه است. هنوز به هیچ سرور یا سرویس شبکه‌ای متصل نیست.</p></div>
+        <span class="notice-tag">LOCAL PREVIEW</span>
+      </section>
+
+      <section class="stats-grid" aria-label="آمار شبکه">
+        <article class="stat-card">
+          <div class="stat-top"><span>سرورهای ثبت‌شده</span><span class="stat-icon blue">▤</span></div>
+          <div class="stat-value" id="serverCount">۰</div>
+          <div class="stat-foot"><span class="muted-dot"></span> در فهرست محلی</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>سرورهای در دسترس</span><span class="stat-icon green">⌁</span></div>
+          <div class="stat-value" id="onlineCount">۰</div>
+          <div class="stat-foot">پس از اتصال ابزار پایش نمایش داده می‌شود</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>میانگین تأخیر</span><span class="stat-icon purple">◷</span></div>
+          <div class="stat-value">— <small>ms</small></div>
+          <div class="stat-foot">هنوز داده‌ای ثبت نشده</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>مصرف ترافیک</span><span class="stat-icon orange">⇅</span></div>
+          <div class="stat-value">— <small>GB</small></div>
+          <div class="stat-foot">نیازمند عامل پایش روی دستگاه</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel server-panel" id="servers">
+          <div class="panel-heading">
+            <div><h2>سرورهای من</h2><p>فهرست نقاط زیرساختی ذخیره‌شده</p></div>
+            <button class="text-button" id="addServerText">＋ افزودن مورد</button>
+          </div>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-graphic"><span>▤</span><i></i><i></i></div>
+            <b>هنوز سروری اضافه نکرده‌ای</b>
+            <p>برای شروع، یک سرور شخصی را به فهرست محلی اضافه کن. این کار اتصال واقعی ایجاد نمی‌کند.</p>
+            <button class="secondary-button" id="emptyAddBtn">افزودن اولین سرور</button>
+          </div>
+          <div class="server-list" id="serverList"></div>
+        </article>
+
+        <article class="panel monitor-panel" id="monitor">
+          <div class="panel-heading"><div><h2>پایش اتصال</h2><p>نمای کلی سلامت ارتباط</p></div><span class="live-label"><i></i> آماده</span></div>
+          <div class="monitor-visual">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+            <div class="core-node"><span class="brand-mark small"><span></span><span></span><span></span></span></div>
+            <span class="orbit-node node-a"></span><span class="orbit-node node-b"></span><span class="orbit-node node-c"></span>
+          </div>
+          <div class="monitor-caption"><b>در انتظار منبع داده</b><span>برای نمایش پینگ و پایداری، اتصال به ابزار پایش لازم است.</span></div>
+          <div class="monitor-legend"><span><i class="legend-gray"></i> بدون داده</span><span><i class="legend-blue"></i> آماده پیکربندی</span></div>
+        </article>
+      </section>
+
+      <section class="panel activity-panel" id="activity">
+        <div class="panel-heading"><div><h2>فعالیت‌های اخیر</h2><p>تغییرات انجام‌شده در این مرورگر</p></div><span class="subtle-label">ذخیره محلی</span></div>
+        <div id="activityList" class="activity-list"><div class="activity-empty"><span>◷</span> هنوز فعالیتی ثبت نشده است.</div></div>
+      </section>
+
+      <footer class="footer" id="about"><span>© 2026 NEXUS</span><span>ساخته‌شده برای مدیریت شخصی شبکه <i>•</i> نسخه ۰.۱.۰</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-heading"><div><span class="eyebrow">LOCAL SERVER REGISTRY</span><h2 id="modalTitle">افزودن سرور</h2></div><button class="icon-button" id="closeModal" aria-label="بستن">×</button></div>
+      <form id="serverForm">
+        <label>نام نمایشی<input id="serverName" name="name" maxlength="40" placeholder="مثلاً سرور شخصی" required></label>
+        <label>کشور یا منطقه<input id="serverRegion" name="region" maxlength="40" placeholder="مثلاً آلمان"></label>
+        <label>نشانی میزبان یا IP (اختیاری)<input id="serverHost" name="host" maxlength="120" placeholder="example.com"></label>
+        <p class="form-note">اطلاعات فقط در حافظه محلی همین مرورگر ذخیره می‌شود. کلید خصوصی، رمز عبور یا فایل پیکربندی محرمانه را اینجا وارد نکن.</p>
+        <div class="form-actions"><button type="button" class="secondary-button" id="cancelModal">انصراف</button><button type="submit" class="primary-button">ذخیره سرور</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
