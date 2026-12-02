@@ -4,58 +4,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NEXUS | Device Test</title>
+  <meta name="theme-color" content="#090d18">
+  <title>NEXUS | Device Manager</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       background: #090d18;
-      color: white;
+      color: #fff;
       font-family: Tahoma, sans-serif;
-      padding: 25px;
+      padding: 20px;
+      margin: 0;
     }
+
     .panel {
-      max-width: 500px;
-      margin: 30px auto;
+      max-width: 550px;
+      margin: 35px auto;
       background: #151c2d;
-      padding: 22px;
-      border-radius: 15px;
+      padding: 24px;
+      border: 1px solid #28344c;
+      border-radius: 16px;
     }
-    input, button {
+
+    h2 {
+      color: #65a0ff;
+      margin-top: 0;
+    }
+
+    h3 {
+      margin-top: 28px;
+    }
+
+    input, select, button {
       width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
+      padding: 13px;
       margin: 7px 0;
-      border-radius: 8px;
-      border: 1px solid #35415a;
+      border-radius: 9px;
       font-size: 14px;
     }
-    input {
+
+    input, select {
       background: #090d18;
       color: white;
+      border: 1px solid #35415a;
     }
+
     button {
-      background: #2878ff;
-      color: white;
       border: 0;
+      color: white;
+      background: #2878ff;
       cursor: pointer;
+      font-weight: bold;
     }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .refresh {
+      background: #35415a;
+    }
+
     .device {
       background: #202b40;
-      padding: 12px;
-      margin-top: 10px;
-      border-radius: 9px;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 10px;
+      border: 1px solid #35415a;
     }
+
+    .device p {
+      color: #b9c5d9;
+      font-size: 13px;
+    }
+
+    .delete {
+      background: #d94353;
+      margin-top: 8px;
+    }
+
     #message {
-      line-height: 1.8;
+      line-height: 1.9;
       overflow-wrap: anywhere;
+      color: #8db8ff;
+      font-size: 13px;
+    }
+
+    .empty {
+      color: #aab5c8;
+      padding: 15px 0;
     }
   </style>
 </head>
+
 <body>
+
   <div class="panel">
+
     <h2>NEXUS | Device Manager</h2>
+    <p>مدیریت دستگاه‌های متصل به NEXUS</p>
 
     <h3>ثبت دستگاه جدید</h3>
-    <input id="deviceName" placeholder="نام دستگاه؛ مثلاً My PC">
+
+    <input
+      id="deviceName"
+      placeholder="نام دستگاه؛ مثلاً My PC"
+      maxlength="80"
+    >
 
     <select id="deviceType">
       <option value="computer">کامپیوتر</option>
@@ -65,17 +124,28 @@
       <option value="other">سایر</option>
     </select>
 
-    <button onclick="addDevice()">ثبت دستگاه</button>
+    <button id="addButton" onclick="addDevice()">
+      ثبت دستگاه
+    </button>
 
     <h3>دستگاه‌های ثبت‌شده</h3>
-    <button onclick="loadDevices()">بروزرسانی فهرست</button>
+
+    <button
+      class="refresh"
+      onclick="loadDevices()"
+    >
+      بروزرسانی فهرست
+    </button>
+
     <div id="devices"></div>
 
     <p id="message"></p>
+
   </div>
 
   <script>
     const API = "https://soft-sea-6b1b.naxus808.workers.dev";
+
     const token = sessionStorage.getItem("nexus_token");
 
     function showMessage(text) {
@@ -84,7 +154,7 @@
 
     async function request(path, options = {}) {
       if (!token) {
-        throw new Error("ابتدا در صفحه ورود NEXUS وارد شو.");
+        throw new Error("ابتدا وارد NEXUS شو.");
       }
 
       const response = await fetch(API + path, {
@@ -106,21 +176,25 @@
     }
 
     async function loadDevices() {
-      try {
-        const data = await request("/api/devices");
-        const list = document.getElementById("devices");
-        list.replaceChildren();
+      const list = document.getElementById("devices");
 
-        const devices = Array.isArray(data)
-          ? data
-          : data.devices;
+      try {
+        showMessage("در حال دریافت دستگاه‌ها...");
+
+        const data = await request("/api/devices");
+        const devices = data.devices;
 
         if (!Array.isArray(devices)) {
-          throw new Error("ساختار پاسخ دستگاه‌ها غیرمنتظره است.");
+          throw new Error("ساختار پاسخ سرور نامعتبر است.");
         }
 
+        list.replaceChildren();
+
         if (devices.length === 0) {
-          list.textContent = "هنوز دستگاهی ثبت نشده است.";
+          list.innerHTML =
+            '<p class="empty">هنوز دستگاهی ثبت نشده است.</p>';
+
+          showMessage("فهرست دستگاه‌ها خالی است.");
           return;
         }
 
@@ -132,46 +206,95 @@
           name.textContent = device.device_name || "بدون نام";
 
           const type = document.createElement("p");
-          type.textContent = "نوع دستگاه: " +
-            (device.device_type || "نامشخص");
+          type.textContent =
+            "نوع دستگاه: " + (device.device_type || "نامشخص");
 
-          item.append(name, type);
+          const id = document.createElement("p");
+          id.textContent = "شناسه: " + device.id;
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "delete";
+          deleteButton.textContent = "حذف دستگاه";
+
+          deleteButton.addEventListener("click", () => {
+            deleteDevice(device.id, device.device_name, deleteButton);
+          });
+
+          item.append(name, type, id, deleteButton);
           list.appendChild(item);
         });
 
-        showMessage("فهرست دستگاه‌ها دریافت شد.");
+        showMessage("فهرست دستگاه‌ها با موفقیت دریافت شد.");
+
       } catch (error) {
         showMessage("خطا: " + error.message);
       }
     }
 
     async function addDevice() {
-      try {
-        const device_name =
-          document.getElementById("deviceName").value.trim();
-        const device_type =
-          document.getElementById("deviceType").value;
+      const nameInput = document.getElementById("deviceName");
+      const addButton = document.getElementById("addButton");
 
-        if (!device_name) {
-          showMessage("نام دستگاه را وارد کن.");
-          return;
-        }
+      const device_name = nameInput.value.trim();
+      const device_type = document.getElementById("deviceType").value;
+
+      if (!device_name) {
+        showMessage("نام دستگاه را وارد کن.");
+        return;
+      }
+
+      try {
+        addButton.disabled = true;
+        showMessage("در حال ثبت دستگاه...");
 
         await request("/api/devices", {
           method: "POST",
-          body: JSON.stringify({ device_name, device_type })
+          body: JSON.stringify({
+            device_name,
+            device_type
+          })
         });
 
+        nameInput.value = "";
+
         showMessage("دستگاه با موفقیت ثبت شد.");
-        document.getElementById("deviceName").value = "";
+
         await loadDevices();
 
       } catch (error) {
         showMessage("خطا: " + error.message);
+      } finally {
+        addButton.disabled = false;
+      }
+    }
+
+    async function deleteDevice(id, name, button) {
+      const confirmed = confirm(
+        "آیا مطمئنی می‌خواهی دستگاه «" + name + "» را حذف کنی؟"
+      );
+
+      if (!confirmed) return;
+
+      try {
+        button.disabled = true;
+        showMessage("در حال حذف دستگاه...");
+
+        await request("/api/devices/" + id, {
+          method: "DELETE"
+        });
+
+        showMessage("دستگاه با موفقیت حذف شد.");
+
+        await loadDevices();
+
+      } catch (error) {
+        button.disabled = false;
+        showMessage("خطا در حذف: " + error.message);
       }
     }
 
     loadDevices();
   </script>
+
 </body>
 </html>
