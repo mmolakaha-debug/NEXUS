@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NEXUS - Server Test</title>
+  <title>NEXUS | Device Test</title>
   <style>
     body {
       background: #090d18;
@@ -38,10 +38,7 @@
       border: 0;
       cursor: pointer;
     }
-    .delete {
-      background: #b83245;
-    }
-    .server {
+    .device {
       background: #202b40;
       padding: 12px;
       margin-top: 10px;
@@ -55,17 +52,24 @@
 </head>
 <body>
   <div class="panel">
-    <h2>NEXUS | Server Manager Test</h2>
+    <h2>NEXUS | Device Manager</h2>
 
-    <h3>افزودن سرور آزمایشی</h3>
-    <input id="serverName" placeholder="نام سرور">
-    <input id="provider" placeholder="ارائه‌دهنده">
-    <input id="region" placeholder="موقعیت سرور">
-    <button onclick="addServer()">افزودن سرور</button>
+    <h3>ثبت دستگاه جدید</h3>
+    <input id="deviceName" placeholder="نام دستگاه؛ مثلاً My PC">
 
-    <h3>فهرست سرورها</h3>
-    <button onclick="loadServers()">بروزرسانی فهرست</button>
-    <div id="servers"></div>
+    <select id="deviceType">
+      <option value="computer">کامپیوتر</option>
+      <option value="phone">گوشی</option>
+      <option value="laptop">لپ‌تاپ</option>
+      <option value="tablet">تبلت</option>
+      <option value="other">سایر</option>
+    </select>
+
+    <button onclick="addDevice()">ثبت دستگاه</button>
+
+    <h3>دستگاه‌های ثبت‌شده</h3>
+    <button onclick="loadDevices()">بروزرسانی فهرست</button>
+    <div id="devices"></div>
 
     <p id="message"></p>
   </div>
@@ -74,12 +78,14 @@
     const API = "https://soft-sea-6b1b.naxus808.workers.dev";
     const token = sessionStorage.getItem("nexus_token");
 
-    const message = (text) => {
+    function showMessage(text) {
       document.getElementById("message").textContent = text;
-    };
+    }
 
     async function request(path, options = {}) {
-      if (!token) throw new Error("ابتدا در صفحه ورود وارد شوید.");
+      if (!token) {
+        throw new Error("ابتدا در صفحه ورود NEXUS وارد شو.");
+      }
 
       const response = await fetch(API + path, {
         ...options,
@@ -99,97 +105,73 @@
       return data;
     }
 
-    async function loadServers() {
+    async function loadDevices() {
       try {
-        const data = await request("/api/servers");
-        const list = document.getElementById("servers");
+        const data = await request("/api/devices");
+        const list = document.getElementById("devices");
         list.replaceChildren();
 
-        const servers = Array.isArray(data) ? data : data.servers;
+        const devices = Array.isArray(data)
+          ? data
+          : data.devices;
 
-        if (!Array.isArray(servers)) {
-          throw new Error("ساختار پاسخ سرورها غیرمنتظره است.");
+        if (!Array.isArray(devices)) {
+          throw new Error("ساختار پاسخ دستگاه‌ها غیرمنتظره است.");
         }
 
-        if (servers.length === 0) {
-          list.textContent = "هنوز سروری ثبت نشده است.";
+        if (devices.length === 0) {
+          list.textContent = "هنوز دستگاهی ثبت نشده است.";
           return;
         }
 
-        servers.forEach(server => {
+        devices.forEach(device => {
           const item = document.createElement("div");
-          item.className = "server";
+          item.className = "device";
 
-          const title = document.createElement("strong");
-          title.textContent = server.server_name;
+          const name = document.createElement("strong");
+          name.textContent = device.device_name || "بدون نام";
 
-          const details = document.createElement("p");
-          details.textContent =
-            (server.provider || "-") + " | " +
-            (server.region || "-") + " | " +
-            (server.status || "unknown");
+          const type = document.createElement("p");
+          type.textContent = "نوع دستگاه: " +
+            (device.device_type || "نامشخص");
 
-          const remove = document.createElement("button");
-          remove.className = "delete";
-          remove.textContent = "حذف سرور";
-          remove.addEventListener("click", () => deleteServer(server.id));
-
-          item.append(title, details, remove);
+          item.append(name, type);
           list.appendChild(item);
         });
 
-        message("فهرست سرورها دریافت شد.");
+        showMessage("فهرست دستگاه‌ها دریافت شد.");
       } catch (error) {
-        message("خطا: " + error.message);
+        showMessage("خطا: " + error.message);
       }
     }
 
-    async function addServer() {
+    async function addDevice() {
       try {
-        const server_name =
-          document.getElementById("serverName").value.trim();
-        const provider =
-          document.getElementById("provider").value.trim();
-        const region =
-          document.getElementById("region").value.trim();
+        const device_name =
+          document.getElementById("deviceName").value.trim();
+        const device_type =
+          document.getElementById("deviceType").value;
 
-        if (!server_name) {
-          message("نام سرور را وارد کن.");
+        if (!device_name) {
+          showMessage("نام دستگاه را وارد کن.");
           return;
         }
 
-        await request("/api/servers", {
+        await request("/api/devices", {
           method: "POST",
-          body: JSON.stringify({
-            server_name,
-            provider,
-            region
-          })
+          body: JSON.stringify({ device_name, device_type })
         });
 
-        message("سرور با موفقیت اضافه شد.");
-        await loadServers();
+        showMessage("دستگاه با موفقیت ثبت شد.");
+        document.getElementById("deviceName").value = "";
+        await loadDevices();
+
       } catch (error) {
-        message("خطا: " + error.message);
+        showMessage("خطا: " + error.message);
       }
     }
 
-    async function deleteServer(id) {
-      if (!confirm("این سرور آزمایشی حذف شود؟")) return;
-
-      try {
-        await request("/api/servers/" + encodeURIComponent(id), {
-          method: "DELETE"
-        });
-
-        message("سرور حذف شد.");
-        await loadServers();
-      } catch (error) {
-        message("خطا: " + error.message);
-      }
-    }
-
-    loadServers();
+    loadDevices();
   </script>
 </body>
 </html>
