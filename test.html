@@ -3,32 +3,30 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NEXUS | Login Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXUS - Server Test</title>
   <style>
     body {
       background: #090d18;
       color: white;
       font-family: Tahoma, sans-serif;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      margin: 0;
+      padding: 25px;
     }
     .panel {
+      max-width: 500px;
+      margin: 30px auto;
       background: #151c2d;
-      padding: 28px;
-      border-radius: 16px;
-      width: min(320px, 85%);
+      padding: 22px;
+      border-radius: 15px;
     }
     input, button {
-      box-sizing: border-box;
       width: 100%;
-      padding: 13px;
-      margin-top: 12px;
+      box-sizing: border-box;
+      padding: 12px;
+      margin: 7px 0;
       border-radius: 8px;
       border: 1px solid #35415a;
-      font-size: 15px;
+      font-size: 14px;
     }
     input {
       background: #090d18;
@@ -37,11 +35,19 @@
     button {
       background: #2878ff;
       color: white;
-      cursor: pointer;
       border: 0;
+      cursor: pointer;
     }
-    #result {
-      margin-top: 18px;
+    .delete {
+      background: #b83245;
+    }
+    .server {
+      background: #202b40;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 9px;
+    }
+    #message {
       line-height: 1.8;
       overflow-wrap: anywhere;
     }
@@ -49,58 +55,141 @@
 </head>
 <body>
   <div class="panel">
-    <h2>NEXUS</h2>
-    <p>آزمایش اتصال و ورود مدیر</p>
+    <h2>NEXUS | Server Manager Test</h2>
 
-    <form id="loginForm">
-      <input
-        id="password"
-        type="password"
-        placeholder="رمز مدیریت"
-        required
-      >
-      <button type="submit">ورود و آزمایش</button>
-    </form>
+    <h3>افزودن سرور آزمایشی</h3>
+    <input id="serverName" placeholder="نام سرور">
+    <input id="provider" placeholder="ارائه‌دهنده">
+    <input id="region" placeholder="موقعیت سرور">
+    <button onclick="addServer()">افزودن سرور</button>
 
-    <div id="result"></div>
+    <h3>فهرست سرورها</h3>
+    <button onclick="loadServers()">بروزرسانی فهرست</button>
+    <div id="servers"></div>
+
+    <p id="message"></p>
   </div>
 
   <script>
     const API = "https://soft-sea-6b1b.naxus808.workers.dev";
+    const token = sessionStorage.getItem("nexus_token");
 
-    document.getElementById("loginForm")
-      .addEventListener("submit", async (event) => {
-        event.preventDefault();
+    const message = (text) => {
+      document.getElementById("message").textContent = text;
+    };
 
-        const result = document.getElementById("result");
-        const password = document.getElementById("password").value;
+    async function request(path, options = {}) {
+      if (!token) throw new Error("ابتدا در صفحه ورود وارد شوید.");
 
-        result.textContent = "در حال بررسی...";
-
-        try {
-          const response = await fetch(API + "/api/login", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ password })
-          });
-
-          const data = await response.json();
-
-          if (response.ok && data.token) {
-            sessionStorage.setItem("nexus_token", data.token);
-            result.textContent = "ورود موفق بود! اتصال Login API برقرار است.";
-          } else {
-            result.textContent = "ورود ناموفق: " +
-              (data.error || "خطای نامشخص");
-          }
-        } catch (error) {
-          result.textContent =
-            "خطا در ارتباط با سرور: " + error.message;
+      const response = await fetch(API + path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token,
+          ...options.headers
         }
       });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "خطای درخواست");
+      }
+
+      return data;
+    }
+
+    async function loadServers() {
+      try {
+        const data = await request("/api/servers");
+        const list = document.getElementById("servers");
+        list.replaceChildren();
+
+        const servers = Array.isArray(data) ? data : data.servers;
+
+        if (!Array.isArray(servers)) {
+          throw new Error("ساختار پاسخ سرورها غیرمنتظره است.");
+        }
+
+        if (servers.length === 0) {
+          list.textContent = "هنوز سروری ثبت نشده است.";
+          return;
+        }
+
+        servers.forEach(server => {
+          const item = document.createElement("div");
+          item.className = "server";
+
+          const title = document.createElement("strong");
+          title.textContent = server.server_name;
+
+          const details = document.createElement("p");
+          details.textContent =
+            (server.provider || "-") + " | " +
+            (server.region || "-") + " | " +
+            (server.status || "unknown");
+
+          const remove = document.createElement("button");
+          remove.className = "delete";
+          remove.textContent = "حذف سرور";
+          remove.addEventListener("click", () => deleteServer(server.id));
+
+          item.append(title, details, remove);
+          list.appendChild(item);
+        });
+
+        message("فهرست سرورها دریافت شد.");
+      } catch (error) {
+        message("خطا: " + error.message);
+      }
+    }
+
+    async function addServer() {
+      try {
+        const server_name =
+          document.getElementById("serverName").value.trim();
+        const provider =
+          document.getElementById("provider").value.trim();
+        const region =
+          document.getElementById("region").value.trim();
+
+        if (!server_name) {
+          message("نام سرور را وارد کن.");
+          return;
+        }
+
+        await request("/api/servers", {
+          method: "POST",
+          body: JSON.stringify({
+            server_name,
+            provider,
+            region
+          })
+        });
+
+        message("سرور با موفقیت اضافه شد.");
+        await loadServers();
+      } catch (error) {
+        message("خطا: " + error.message);
+      }
+    }
+
+    async function deleteServer(id) {
+      if (!confirm("این سرور آزمایشی حذف شود؟")) return;
+
+      try {
+        await request("/api/servers/" + encodeURIComponent(id), {
+          method: "DELETE"
+        });
+
+        message("سرور حذف شد.");
+        await loadServers();
+      } catch (error) {
+        message("خطا: " + error.message);
+      }
+    }
+
+    loadServers();
   </script>
 </body>
 </html>
-
